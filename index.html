@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI聚合比价空间｜全网 AI 会员真实价差</title>
+<meta name="description" content="聚合各卡网与代充站的 AI 订阅/账号公开报价，GPT Plus、Claude Pro、Gemini Pro 等一页比价。只做信息聚合，购买请前往原站。">
+<style>
+:root{--bg:#0b1020;--card:#151b31;--card2:#1b2340;--text:#eef1ff;--muted:#9aa6c7;--accent:#6c8cff;--green:#34d399;--border:#26305a}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;line-height:1.5}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 60px}
+header{padding:28px 0 8px}
+h1{font-size:30px;letter-spacing:.5px}
+h1 span{color:var(--accent)}
+.sub{color:var(--muted);margin-top:6px;font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:20px 0}
+.stat{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px}
+.stat b{font-size:24px;display:block}
+.stat i{font-style:normal;color:var(--muted);font-size:13px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+input[type=search]{flex:1;min-width:200px;background:var(--card);border:1px solid var(--border);border-radius:10px;color:var(--text);padding:11px 14px;font-size:15px;outline:none}
+input[type=search]:focus{border-color:var(--accent)}
+select{background:var(--card);border:1px solid var(--border);border-radius:10px;color:var(--text);padding:11px;font-size:14px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 18px}
+.tab{background:var(--card);border:1px solid var(--border);color:var(--muted);border-radius:999px;padding:7px 14px;cursor:pointer;font-size:14px}
+.tab:hover{color:var(--text)}
+.tab.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.tab small{opacity:.75}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.card:hover{border-color:var(--accent)}
+.meta{display:flex;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.badge{background:var(--card2);border:1px solid var(--border);border-radius:6px;padding:2px 8px}
+.badge.cat{color:var(--accent)}
+.title{font-size:15px;font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:44px}
+.shop{color:var(--muted);font-size:13px}
+.row{display:flex;align-items:center;justify-content:space-between;margin-top:auto;padding-top:6px}
+.price{font-size:24px;font-weight:800;color:var(--green)}
+.price small{font-size:13px}
+.stock{color:var(--muted);font-size:12px}
+.buy{background:var(--accent);color:#fff;text-decoration:none;border-radius:9px;padding:9px 18px;font-size:14px;font-weight:600}
+.buy:hover{opacity:.88}
+.more{display:block;margin:26px auto 0;background:var(--card);border:1px solid var(--border);color:var(--text);border-radius:10px;padding:12px 34px;font-size:15px;cursor:pointer}
+.empty{text-align:center;color:var(--muted);padding:60px 0}
+footer{color:var(--muted);font-size:13px;margin-top:44px;border-top:1px solid var(--border);padding-top:18px}
+@media(max-width:640px){.stats{grid-template-columns:repeat(2,1fr)}h1{font-size:24px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>AI<span>聚合比价</span>空间</h1>
+  <p class="sub">聚合各卡网与代充站的 AI 订阅 / 账号公开报价，只做信息聚合，购买请前往原站。价格、库存以下单页为准。</p>
+</header>
+<section class="stats">
+  <div class="stat"><b id="s-total">-</b><i>商品总数</i></div>
+  <div class="stat"><b id="s-shops">-</b><i>覆盖店铺</i></div>
+  <div class="stat"><b id="s-stock">-</b><i>有货商品</i></div>
+  <div class="stat"><b id="s-updated" style="font-size:17px;padding-top:5px">-</b><i>数据更新时间</i></div>
+</section>
+<div class="toolbar">
+  <input type="search" id="q" placeholder="搜索商品名 / 店铺，如 GPT Plus、代充…">
+  <select id="sort">
+    <option value="asc">价格从低到高</option>
+    <option value="desc">价格从高到低</option>
+  </select>
+</div>
+<nav class="tabs" id="tabs"></nav>
+<main class="grid" id="grid"></main>
+<div class="empty" id="empty" hidden>没有找到匹配的报价，换个关键词试试。</div>
+<button class="more" id="more" hidden>加载更多</button>
+<footer>
+  <p>免责声明：本站只聚合公开报价信息，不卖货、不收款、不参与交易、不为任何渠道背书。点「去购买」跳转商家原站，付款、交付与售后均在原站进行；价格与库存随时变化，以下单页为准。低价商品多为短时/无质保款，下单前请看清商品说明，先小额试单。</p>
+  <p style="margin-top:8px">数据来源：aiapiprice.com 每日采集的各卡网公开报价。</p>
+</footer>
+</div>
+<script>
+const CATS=["全部","GPT Plus","Claude Pro","Claude Max 20x","Gemini Pro","Grok","Cursor","Codex","接码","虚拟卡","中转站"];
+const PAGE=60;
+let items=[],cat="全部",shown=PAGE;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function filtered(){
+  const q=$("q").value.trim().toLowerCase();
+  let list=items.filter(i=>(cat==="全部"||i.category===cat)&&(!q||(i.title+" "+i.shop+" "+i.category).toLowerCase().includes(q)));
+  list.sort((a,b)=>$("sort").value==="asc"?a.price-b.price:b.price-a.price);
+  return list;
+}
+function render(){
+  const list=filtered();
+  $("grid").innerHTML=list.slice(0,shown).map(i=>`
+    <article class="card">
+      <div class="meta"><span class="badge cat">${esc(i.category)}</span><span class="badge">${esc(i.source)}</span>${i.updated?`<span class="badge">更新 ${esc(i.updated)}</span>`:""}</div>
+      <div class="title" title="${esc(i.title)}">${esc(i.title)}</div>
+      <div class="shop">${esc(i.shop)}</div>
+      <div class="row">
+        <div><span class="price"><small>¥</small>${Number(i.price).toFixed(2)}</span>
+        <div class="stock">${i.in_stock?"有货":"缺货"}${i.stock!=null?" · 库存 "+i.stock+" 件":""}</div></div>
+        <a class="buy" href="${esc(i.url)}" target="_blank" rel="noopener noreferrer nofollow">去购买</a>
+      </div>
+    </article>`).join("");
+  $("empty").hidden=list.length>0;
+  $("more").hidden=shown>=list.length;
+  $("more").textContent=`加载更多（已显示 ${Math.min(shown,list.length)} / ${list.length}）`;
+}
+function renderTabs(){
+  $("tabs").innerHTML=CATS.map(c=>{
+    const n=c==="全部"?items.length:items.filter(i=>i.category===c).length;
+    return `<button class="tab${c===cat?" on":""}" data-cat="${c}">${c} <small>${n}</small></button>`;
+  }).join("");
+  document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{cat=b.dataset.cat;shown=PAGE;renderTabs();render();});
+}
+$("q").oninput=()=>{shown=PAGE;render();};
+$("sort").onchange=render;
+$("more").onclick=()=>{shown+=PAGE;render();};
+fetch("data.json").then(r=>r.json()).then(d=>{
+  items=d.items||[];
+  $("s-total").textContent=items.length.toLocaleString();
+  $("s-shops").textContent=new Set(items.map(i=>i.shop)).size.toLocaleString();
+  $("s-stock").textContent=items.filter(i=>i.in_stock).length.toLocaleString();
+  $("s-updated").textContent=d.updated_at||"-";
+  renderTabs();render();
+}).catch(()=>{
+  $("empty").hidden=false;
+  $("empty").textContent="数据加载失败：请通过 GitHub Pages 或本地服务器打开（直接双击打开时浏览器会拦截 data.json）。";
+});
+</script>
+</body>
+</html>
